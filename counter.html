@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&#35336;&#25976;&#22120;</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #000; font-family: system-ui, sans-serif; }
+main {
+  width: min(100%, 32rem);
+  height: 100vh;
+  height: 100dvh;
+  margin: auto;
+  padding: 0 clamp(10px, 4vw, 24px);
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+section { display: grid; align-content: center; gap: clamp(2px, 1.2dvh, 12px); }
+section + section { border-top: 1px solid #ddd; }
+output {
+  display: block;
+  text-align: center;
+  font-size: clamp(24px, 10dvh, 88px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; }
+h2 { margin: 0; font-size: clamp(17px, min(5vw, 7dvh), 28px); white-space: nowrap; }
+button {
+  height: clamp(30px, 11dvh, 76px);
+  padding: 0;
+  border: 1px solid #000;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font: 600 clamp(24px, 8dvh, 48px)/1 system-ui, sans-serif;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button:active { background: #000; color: #fff; }
+</style>
+</head>
+<body>
+<main aria-label="&#35336;&#25976;&#22120;">
+  <section aria-labelledby="name-0">
+    <output aria-label="&#20309;&#27427;&#32020;&#30340;&#35336;&#25976;">0</output>
+    <div class="controls">
+      <h2 id="name-0">&#20309;&#27427;&#32020;</h2>
+      <button type="button" data-change="-1" aria-label="&#20309;&#27427;&#32020;&#28187;&#19968;">&#8722;</button>
+      <button type="button" data-change="1" aria-label="&#20309;&#27427;&#32020;&#21152;&#19968;">+</button>
+    </div>
+  </section>
+  <section aria-labelledby="name-1">
+    <output aria-label="&#27946;&#40599;&#33775;&#30340;&#35336;&#25976;">0</output>
+    <div class="controls">
+      <h2 id="name-1">&#27946;&#40599;&#33775;</h2>
+      <button type="button" data-change="-1" aria-label="&#27946;&#40599;&#33775;&#28187;&#19968;">&#8722;</button>
+      <button type="button" data-change="1" aria-label="&#27946;&#40599;&#33775;&#21152;&#19968;">+</button>
+    </div>
+  </section>
+  <section aria-labelledby="name-2">
+    <output aria-label="&#27743;&#21855;&#33251;&#30340;&#35336;&#25976;">0</output>
+    <div class="controls">
+      <h2 id="name-2">&#27743;&#21855;&#33251;</h2>
+      <button type="button" data-change="-1" aria-label="&#27743;&#21855;&#33251;&#28187;&#19968;">&#8722;</button>
+      <button type="button" data-change="1" aria-label="&#27743;&#21855;&#33251;&#21152;&#19968;">+</button>
+    </div>
+  </section>
+</main>
+<script>
+  for (const counter of document.querySelectorAll('section')) {
+    const display = counter.querySelector('output');
+    const key = 'three-person-counter:v1:' + counter.getAttribute('aria-labelledby');
+    let count = 0;
+
+    try {
+      const saved = Number(localStorage.getItem(key));
+      if (Number.isSafeInteger(saved) && saved >= 0) count = saved;
+    } catch {
+      // The counter still works when browser storage is unavailable.
+    }
+    display.value = String(count);
+
+    for (const button of counter.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        count = Math.max(0, count + Number(button.dataset.change));
+        try {
+          localStorage.setItem(key, String(count));
+        } catch {
+          alert('\u700f\u89bd\u5668\u7121\u6cd5\u5132\u5b58\u9019\u6b21\u7684\u8a08\u6578\u3002');
+        }
+        display.value = String(count);
+      });
+    }
+  }
+</script>
+</body>
+</html>
