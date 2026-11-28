@@ -14,21 +14,21 @@ main {
   margin: auto;
   padding: 0 clamp(10px, 4vw, 24px);
   display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 section { display: grid; align-content: center; gap: clamp(2px, 1.2dvh, 12px); }
 section + section { border-top: 1px solid #ddd; }
 output {
   display: block;
   text-align: center;
-  font-size: clamp(24px, 10dvh, 88px);
+  font-size: clamp(16px, 8dvh, 72px);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; }
 h2 { margin: 0; font-size: clamp(17px, min(5vw, 7dvh), 28px); white-space: nowrap; }
 button {
-  height: clamp(30px, 11dvh, 76px);
+  height: clamp(30px, 10dvh, 70px);
   padding: 0;
   border: 1px solid #000;
   border-radius: 10px;
@@ -39,12 +39,20 @@ button {
   cursor: pointer;
 }
 button:active { background: #000; color: #fff; }
+output { cursor: pointer; user-select: none; touch-action: manipulation; }
+dialog { width: min(90%, 320px); border: 1px solid #000; border-radius: 12px; padding: 20px; }
+dialog::backdrop { background: rgb(0 0 0 / 45%); }
+dialog form { display: grid; gap: 12px; }
+dialog label { font-weight: 700; }
+dialog input { width: 100%; padding: 8px; font: inherit; font-size: 24px; }
+.edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.edit-actions button { height: 44px; font-size: 18px; }
 </style>
 </head>
 <body>
 <main aria-label="&#35336;&#25976;&#22120;">
   <section aria-labelledby="name-0">
-    <output aria-label="&#20309;&#27427;&#32020;&#30340;&#35336;&#25976;">0</output>
+    <output tabindex="0" title="&#38617;&#40670;&#20462;&#25913;&#31080;&#25976;" aria-label="&#20309;&#27427;&#32020;&#30340;&#35336;&#25976;">0</output>
     <div class="controls">
       <h2 id="name-0">&#20309;&#27427;&#32020;</h2>
       <button type="button" data-change="-1" aria-label="&#20309;&#27427;&#32020;&#28187;&#19968;">&#8722;</button>
@@ -52,7 +60,7 @@ button:active { background: #000; color: #fff; }
     </div>
   </section>
   <section aria-labelledby="name-1">
-    <output aria-label="&#27946;&#40599;&#33775;&#30340;&#35336;&#25976;">0</output>
+    <output tabindex="0" title="&#38617;&#40670;&#20462;&#25913;&#31080;&#25976;" aria-label="&#27946;&#40599;&#33775;&#30340;&#35336;&#25976;">0</output>
     <div class="controls">
       <h2 id="name-1">&#27946;&#40599;&#33775;</h2>
       <button type="button" data-change="-1" aria-label="&#27946;&#40599;&#33775;&#28187;&#19968;">&#8722;</button>
@@ -60,15 +68,52 @@ button:active { background: #000; color: #fff; }
     </div>
   </section>
   <section aria-labelledby="name-2">
-    <output aria-label="&#27743;&#21855;&#33251;&#30340;&#35336;&#25976;">0</output>
+    <output tabindex="0" title="&#38617;&#40670;&#20462;&#25913;&#31080;&#25976;" aria-label="&#27743;&#21855;&#33251;&#30340;&#35336;&#25976;">0</output>
     <div class="controls">
       <h2 id="name-2">&#27743;&#21855;&#33251;</h2>
       <button type="button" data-change="-1" aria-label="&#27743;&#21855;&#33251;&#28187;&#19968;">&#8722;</button>
       <button type="button" data-change="1" aria-label="&#27743;&#21855;&#33251;&#21152;&#19968;">+</button>
     </div>
   </section>
+  <section aria-labelledby="name-3">
+    <output tabindex="0" title="&#38617;&#40670;&#20462;&#25913;&#31080;&#25976;" aria-label="&#28961;&#25928;&#31080;&#30340;&#35336;&#25976;">0</output>
+    <div class="controls">
+      <h2 id="name-3">&#28961;&#25928;&#31080;</h2>
+      <button type="button" data-change="-1" aria-label="&#28961;&#25928;&#31080;&#28187;&#19968;">&#8722;</button>
+      <button type="button" data-change="1" aria-label="&#28961;&#25928;&#31080;&#21152;&#19968;">+</button>
+    </div>
+  </section>
 </main>
+<dialog aria-labelledby="edit-title">
+  <form>
+    <label id="edit-title" for="new-count">&#20462;&#25913;&#31080;&#25976;</label>
+    <input id="new-count" type="text" inputmode="numeric" pattern="[0-9]+" required>
+    <div class="edit-actions">
+      <button type="button" id="cancel-edit">&#21462;&#28040;</button>
+      <button type="submit">&#30906;&#35469;</button>
+    </div>
+  </form>
+</dialog>
 <script>
+  const editor = document.querySelector('dialog');
+  const form = editor.querySelector('form');
+  const input = editor.querySelector('input');
+  const title = editor.querySelector('label');
+  let applyEdit;
+
+  editor.querySelector('#cancel-edit').addEventListener('click', () => editor.close());
+  input.addEventListener('input', () => input.setCustomValidity(''));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = Number(input.value);
+    if (!Number.isSafeInteger(value)) {
+      input.setCustomValidity('\u8acb\u8f38\u5165\u6709\u6548\u7684\u7968\u6578\u3002');
+      input.reportValidity();
+      return;
+    }
+    applyEdit(value);
+    editor.close();
+  });
   for (const counter of document.querySelectorAll('section')) {
     const display = counter.querySelector('output');
     const key = 'three-person-counter:v1:' + counter.getAttribute('aria-labelledby');
@@ -82,15 +127,47 @@ button:active { background: #000; color: #fff; }
     }
     display.value = String(count);
 
+
+    function setCount(value) {
+      count = value;
+      display.value = String(count);
+      try {
+        localStorage.setItem(key, String(count));
+      } catch {
+        alert('\u700f\u89bd\u5668\u7121\u6cd5\u5132\u5b58\u9019\u6b21\u7684\u8a08\u6578\u3002');
+      }
+    }
+
+    function openEditor() {
+      title.textContent = counter.querySelector('h2').textContent + '\u7684\u7968\u6578';
+      input.value = String(count);
+      input.setCustomValidity('');
+      applyEdit = setCount;
+      editor.showModal();
+      input.focus();
+      input.select();
+    }
+
+    let lastTap = -Infinity;
+    display.addEventListener('click', () => {
+      const now = performance.now();
+      if (now - lastTap <= 450) {
+        lastTap = -Infinity;
+        openEditor();
+      } else {
+        lastTap = now;
+      }
+    });
+    display.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) openEditor();
+      }
+    });
+
     for (const button of counter.querySelectorAll('button')) {
       button.addEventListener('click', () => {
-        count = Math.max(0, count + Number(button.dataset.change));
-        try {
-          localStorage.setItem(key, String(count));
-        } catch {
-          alert('\u700f\u89bd\u5668\u7121\u6cd5\u5132\u5b58\u9019\u6b21\u7684\u8a08\u6578\u3002');
-        }
-        display.value = String(count);
+        setCount(Math.max(0, count + Number(button.dataset.change)));
       });
     }
   }
